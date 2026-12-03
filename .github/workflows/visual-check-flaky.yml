@@ -43,5 +43,5 @@ jobs:
       setup: |
         corepack enable
         pnpm install --frozen-lockfile
-        npx -y http-server@14.1.1 "$RUNNER_TEMP/storybook-static" -p 4400 -a 127.0.0.1 --silent &
-        npx -y wait-on@8.0.3 tcp:127.0.0.1:4400
+        pnpm dlx http-server@14.1.1 "$RUNNER_TEMP/storybook-static" -p 4400 -a 127.0.0.1 --silent &
+        pnpm dlx wait-on@8.0.3 tcp:127.0.0.1:4400
