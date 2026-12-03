@@ -1,0 +1,22 @@
+{
+  "cli": {
+    "command": [
+      "pnpm",
+      "exec",
+      "visual-check"
+    ],
+    "cwd": "../../.."
+  },
+  "storybooks": {
+    "ui-storybook": {
+      "command": [
+        "pnpm",
+        "exec",
+        "nx",
+        "run",
+        "ui-storybook:storybook"
+      ],
+      "cwd": "../../.."
+    }
+  }
+}
