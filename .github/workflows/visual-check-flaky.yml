@@ -1,0 +1,47 @@
+name: Visual check flakiness
+
+# Runs the check 10 times on the same commit. A story that fails in any run is flaky.
+# workflow_dispatch only works once the file is on the default branch, which a trial fork leaves alone, so a push
+# to visual-check-trial-0.2.3-flaky starts it too.
+on:
+  workflow_dispatch:
+  push:
+    branches: [visual-check-trial-0.2.3-flaky]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build-storybook
+        env:
+          NX_NO_CLOUD: true
+      - uses: actions/upload-artifact@v7
+        with:
+          name: storybook-static
+          path: dist/storybook/ui-storybook
+
+  run:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        run: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    uses: visual-check/action/.github/workflows/test.yml@v1
+    with:
+      shards: 1
+      node-version-file: .node-version
+      artifact: storybook-static
+      setup: |
+        corepack enable
+        pnpm install --frozen-lockfile
+        pnpm dlx http-server@14.1.1 "$RUNNER_TEMP/storybook-static" -p 4400 -a 127.0.0.1 --silent &
+        pnpm dlx wait-on@8.0.3 tcp:127.0.0.1:4400
